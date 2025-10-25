@@ -1,0 +1,140 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h3 class="mb-4">لوحة التحكم</h3>
+
+<!-- البطاقات الثلاث -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card p-3 text-center">
+      <div>الدخل</div>
+      <div class="fs-4 fw-bold text-success">{{ income }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 text-center">
+      <div>المصاريف</div>
+      <div class="fs-4 fw-bold text-danger">{{ expense }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 text-center">
+      <div>الرصيد</div>
+      <div class="fs-4 fw-bold">{{ balance }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- الرسومات -->
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-center mb-3">توزيع المصاريف حسب الفئة</h6>
+      <canvas id="expenseChart" width="400" height="200"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-center mb-3">دخل مقابل مصروف</h6>
+      <canvas id="incomeVsExpense" width="400" height="200"></canvas>
+    </div>
+  </div>
+</div>
+
+<hr class="my-4">
+
+<!-- سجل العمليات -->
+<h5>سجل العمليات</h5>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>التاريخ</th>
+      <th>النوع</th>
+      <th>المبلغ</th>
+      <th>الفئة</th>
+      <th>الوصف</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in transactions %}
+    <tr>
+      <td>{{ t.tdate }}</td>
+      <td>{{ 'دخل' if t.ttype=='income' else 'مصروف' }}</td>
+      <td>{{ t.amount }}</td>
+      <td>{{ t.category }}</td>
+      <td>{{ t.description or '' }}</td>
+      <td>
+        <form method="post" action="/delete/{{ t.id }}" onsubmit="return confirm('حذف العملية؟');">
+          <button class="btn btn-sm btn-outline-danger">حذف</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- سكربت الرسم -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const response = await fetch("/api/summary");
+    const data = await response.json();
+
+    // رسم المصاريف حسب الفئة
+    const categories = data.by_category.map(item => item.category);
+    const totals = data.by_category.map(item => item.total);
+
+    if (categories.length > 0) {
+      const ctx = document.getElementById("expenseChart").getContext("2d");
+      new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: categories,
+          datasets: [{
+            label: "المصروف حسب الفئة",
+            data: totals,
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: "bottom" },
+            title: { display: true, text: "توزيع المصاريف حسب الفئة" }
+          }
+        }
+      });
+    }
+
+    // رسم دخل مقابل مصروف
+    const ctx2 = document.getElementById("incomeVsExpense").getContext("2d");
+    new Chart(ctx2, {
+      type: "bar",
+      data: {
+        labels: ["الدخل", "المصاريف"],
+        datasets: [{
+          label: "القيمة بالدولار",
+          data: [data.income, data.expense],
+          backgroundColor: ["#4CAF50", "#E74C3C"]
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { beginAtZero: true }
+        },
+        plugins: {
+          legend: { display: false },
+          title: { display: true, text: "دخل مقابل مصروف" }
+        }
+      }
+    });
+
+  } catch (error) {
+    console.error("حدث خطأ أثناء جلب البيانات:", error);
+  }
+});
+</script>
+
+{% endblock %}

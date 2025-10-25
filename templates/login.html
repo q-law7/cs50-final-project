@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>تسجيل الدخول</title>
+</head>
+<body style="font-family: sans-serif; text-align: center; margin-top: 100px;">
+    <h1>تسجيل الدخول</h1>
+
+    <form action="/login" method="post">
+        <div style="margin: 10px;">
+            <input type="text" name="username" placeholder="اسم المستخدم" required>
+        </div>
+        <div style="margin: 10px;">
+            <input type="password" name="password" placeholder="كلمة المرور" required>
+        </div>
+        <button type="submit">دخول</button>
+    </form>
+
+    <p>ما عندك حساب؟ <a href="/register">سجل الآن</a></p>
+</body>
+</html>

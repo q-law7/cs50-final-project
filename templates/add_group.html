@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h2>إنشاء مجموعة جديدة</h2>
+    <form action="/groups/add" method="post" class="mt-4">
+
+        <div class="mb-3">
+            <label for="name" class="form-label">اسم المجموعة:</label>
+            <input type="text" name="name" id="name" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">إنشاء</button>
+        <a href="/groups" class="btn btn-secondary">إلغاء</a>
+    </form>
+</div>
+{% endblock %}
